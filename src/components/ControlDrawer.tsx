@@ -92,8 +92,8 @@ export function ControlDrawer({
         md:inset-x-auto md:right-auto md:left-5 md:top-[68px] md:bottom-5 md:w-[332px] md:max-h-none
         ${
           isOpen
-            ? 'opacity-100 translate-y-0 md:translate-x-0 pointer-events-auto'
-            : 'opacity-0 translate-y-4 md:translate-y-0 md:-translate-x-6 pointer-events-none'
+            ? 'visible opacity-100 translate-y-0 md:translate-x-0 pointer-events-auto'
+            : 'invisible opacity-0 translate-y-4 md:translate-y-0 md:-translate-x-6 pointer-events-none'
         }`}
     >
       <div className="h-full max-h-[74dvh] md:max-h-full flex flex-col bg-[#0B0B0E]/82 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">

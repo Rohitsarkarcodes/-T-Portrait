@@ -137,7 +137,9 @@ export const PortraitCanvas = forwardRef<PortraitCanvasHandle, PortraitCanvasPro
       setImageError(false);
 
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (imageSrc.startsWith('http://') || imageSrc.startsWith('https://')) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => {
         if (cancelled) return;
         imageRef.current = img;
@@ -208,18 +210,56 @@ export const PortraitCanvas = forwardRef<PortraitCanvasHandle, PortraitCanvasPro
           });
           if (!snapCanvas) return;
 
-          const link = document.createElement('a');
-          link.download = `living-ascii-portrait-${settingsRef.current.mode}.png`;
-          link.href = snapCanvas.toDataURL('image/png');
-          link.click();
+          const fileName = `portrait-${settingsRef.current.mode}.png`;
+          const triggerDownload = (href: string, revokeAfter: boolean) => {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = href;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            if (revokeAfter) {
+              window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }
+          };
+
+          if (snapCanvas.toBlob) {
+            snapCanvas.toBlob((blob) => {
+              if (blob) {
+                triggerDownload(URL.createObjectURL(blob), true);
+              } else {
+                triggerDownload(snapCanvas.toDataURL('image/png'), false);
+              }
+            }, 'image/png');
+          } else {
+            triggerDownload(snapCanvas.toDataURL('image/png'), false);
+          }
         },
         copyAsciiText: async () => {
           const grid = cachedGridRef.current;
           if (!grid) return false;
           const text = extractPortraitText(grid, settingsRef.current);
           try {
-            await navigator.clipboard.writeText(text);
-            return true;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              return true;
+            }
+          } catch {
+            // Fall through to execCommand fallback
+          }
+
+          try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            return ok;
           } catch {
             return false;
           }
