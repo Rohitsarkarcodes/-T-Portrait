@@ -1,0 +1,10 @@
+{
+  "name": "Living ASCII Portrait",
+  "description": "An interactive, 60fps dark-mode portrait synthesizer turning photography and live webcam feeds into living ASCII text, halftone dots, binary matrices, and minimal blocks.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
