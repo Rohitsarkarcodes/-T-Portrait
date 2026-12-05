@@ -181,7 +181,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleReplayReveal]);
 
-  const leftInsetPx = isDesktop && drawerOpen ? 352 : 0;
+  const leftInsetPx = isDesktop && drawerOpen ? 340 : 0;
 
   return (
     <div className="relative w-screen h-dvh overflow-hidden bg-[#050505] text-[#F4F4F5]">
@@ -191,7 +191,7 @@ export default function App() {
           type="button"
           onClick={() => setDrawerOpen((prev) => !prev)}
           aria-expanded={drawerOpen}
-          className="pointer-events-auto min-h-[38px] px-3.5 py-2 rounded-lg bg-[#0B0B0E]/85 hover:bg-[#141418]/95 backdrop-blur-xl border border-white/10 text-xs font-medium text-zinc-100 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="pointer-events-auto min-h-[38px] px-3.5 py-2 rounded-lg bg-[#060608]/45 hover:bg-[#101015]/65 backdrop-blur-md border border-white/15 text-xs font-medium text-zinc-100 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-300" />
           <span>{drawerOpen ? 'Hide Controls' : 'Show Controls'}</span>

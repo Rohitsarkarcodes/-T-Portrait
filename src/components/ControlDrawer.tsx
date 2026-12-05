@@ -88,17 +88,17 @@ export function ControlDrawer({
       aria-label="Portrait Controls"
       aria-hidden={!isOpen}
       className={`fixed z-20 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]
-        inset-x-3 bottom-3 max-h-[74dvh]
-        md:inset-x-auto md:right-auto md:left-5 md:top-[68px] md:bottom-5 md:w-[332px] md:max-h-none
+        inset-x-3 bottom-3 max-h-[46dvh]
+        md:inset-x-auto md:right-auto md:left-5 md:top-[68px] md:bottom-5 md:w-[320px] md:max-h-none
         ${
           isOpen
             ? 'visible opacity-100 translate-y-0 md:translate-x-0 pointer-events-auto'
             : 'invisible opacity-0 translate-y-4 md:translate-y-0 md:-translate-x-6 pointer-events-none'
         }`}
     >
-      <div className="h-full max-h-[74dvh] md:max-h-full flex flex-col bg-[#0B0B0E]/82 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className="h-full max-h-[46dvh] md:max-h-full flex flex-col bg-[#060608]/38 backdrop-blur-md border border-white/15 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.45)] overflow-hidden [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">
         {/* Drawer Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/8 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/10 shrink-0">
           <span className="text-sm font-semibold text-zinc-100 tracking-tight">
             Controls
           </span>
