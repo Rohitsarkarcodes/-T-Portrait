@@ -5,7 +5,7 @@ import {
   PortraitSettings,
 } from '../types/portrait';
 
-export const DEFAULT_PORTRAIT_SRC = '/assets/aistudio/for_web_7c3cacf5.png';
+export const DEFAULT_PORTRAIT_SRC = '/assets/aistudio/Firefly_0463e42d.png';
 
 export const COLOR_TINTS: Record<ColorTintId, ColorTintOption> = {
   white: {
@@ -45,6 +45,9 @@ export const COLOR_TINTS: Record<ColorTintId, ColorTintOption> = {
   },
 };
 
+export const DEFAULT_CUSTOM_TEXT = 'H!<3';
+export const DEFAULT_CUSTOM_NUMBERS = '22520131403';
+
 export const DEFAULT_SETTINGS: PortraitSettings = {
   mode: 'ascii',
   contrast: 1.18,
@@ -53,20 +56,36 @@ export const DEFAULT_SETTINGS: PortraitSettings = {
   cellSize: 6,
   clarity: 0.34,
   tint: 'white',
+  customText: DEFAULT_CUSTOM_TEXT,
+  customNumbers: DEFAULT_CUSTOM_NUMBERS,
 };
 
-const COMBINED_ROWS = [
-  'BRISTI#22@<303@5201314#',
-  '5201314#<3BRISTI@22#03@',
-  '22<3BRISTI@03#5201314#',
-  '5201314#<322@BRISTI#03@',
-];
+const COMBINED_ROWS = ['H!<3'];
 const NUMBER_ROWS = [
   '22520131403',
   '52013140322',
   '03225201314',
 ];
 const BLOCK_RAMP = ' ░▒▓█';
+
+function getActiveTextPattern(customText: string, row: number): string {
+  const trimmed = customText.trim();
+  if (!trimmed || trimmed === DEFAULT_CUSTOM_TEXT) {
+    return COMBINED_ROWS[row % COMBINED_ROWS.length];
+  }
+  return trimmed.endsWith(' ') ? trimmed : `${trimmed} `;
+}
+
+function getActiveNumberPattern(customNumbers: string, row: number): string {
+  const trimmed = customNumbers.trim();
+  if (!trimmed || trimmed === DEFAULT_CUSTOM_NUMBERS) {
+    return NUMBER_ROWS[row % NUMBER_ROWS.length];
+  }
+  if (trimmed.includes(' ') && !trimmed.endsWith(' ')) {
+    return `${trimmed} `;
+  }
+  return trimmed;
+}
 const GOLDEN_ANGLE = 2.399963229728653; // ~137.508 deg sunflower phyllotaxis angle
 
 export interface SampledGrid {
@@ -657,17 +676,21 @@ export function renderPortraitFrame(params: {
       ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
 
       if (settings.mode === 'ascii') {
-        const pattern = COMBINED_ROWS[row % COMBINED_ROWS.length];
+        const pattern = getActiveTextPattern(settings.customText, row);
         const streamOffset = reducedMotion ? 0 : Math.floor(timeSec * 4.5);
         const char =
           pattern[(col + row * 3 + streamOffset) % pattern.length];
-        ctx.fillText(char, cx, cy);
+        if (char !== ' ') {
+          ctx.fillText(char, cx, cy);
+        }
       } else if (settings.mode === 'binary') {
-        const pattern = NUMBER_ROWS[row % NUMBER_ROWS.length];
+        const pattern = getActiveNumberPattern(settings.customNumbers, row);
         const streamOffset = reducedMotion ? 0 : Math.floor(timeSec * 4.5);
         const digit =
           pattern[(col + row * 2 + streamOffset) % pattern.length];
-        ctx.fillText(digit, cx, cy);
+        if (digit !== ' ') {
+          ctx.fillText(digit, cx, cy);
+        }
       } else if (settings.mode === 'halftone') {
         const maxRadius = cellSize * 0.5;
         const radius = Math.max(
@@ -848,7 +871,7 @@ export function extractPortraitText(
         if (lum < 0.05) {
           line += ' ';
         } else {
-          const pattern = NUMBER_ROWS[row % NUMBER_ROWS.length];
+          const pattern = getActiveNumberPattern(settings.customNumbers, row);
           line += pattern[(col + row * 2) % pattern.length];
         }
       } else if (settings.mode === 'blocks') {
@@ -861,7 +884,7 @@ export function extractPortraitText(
         if (lum < 0.04) {
           line += ' ';
         } else {
-          const pattern = COMBINED_ROWS[row % COMBINED_ROWS.length];
+          const pattern = getActiveTextPattern(settings.customText, row);
           line += pattern[(col + row * 3) % pattern.length];
         }
       }

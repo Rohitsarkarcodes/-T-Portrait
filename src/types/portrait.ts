@@ -18,6 +18,8 @@ export interface PortraitSettings {
   cellSize: number;
   clarity: number;
   tint: ColorTintId;
+  customText: string;
+  customNumbers: string;
 }
 
 export interface PointerState {

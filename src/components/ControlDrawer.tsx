@@ -16,7 +16,12 @@ import {
   PortraitSettings,
   RenderMode,
 } from '../types/portrait';
-import { COLOR_TINTS } from '../utils/asciiEngine';
+import {
+  COLOR_TINTS,
+  DEFAULT_CUSTOM_NUMBERS,
+  DEFAULT_CUSTOM_TEXT,
+} from '../utils/asciiEngine';
+import { sanitizePatternInput } from '../utils/security';
 
 interface ControlDrawerProps {
   isOpen: boolean;
@@ -27,6 +32,7 @@ interface ControlDrawerProps {
   isCustomSource: boolean;
   onRestoreDefault: () => void;
   onUploadFile: (file: File) => void;
+  uploadError: string | null;
   webcamActive: boolean;
   webcamLoading: boolean;
   webcamError: string | null;
@@ -58,6 +64,7 @@ export function ControlDrawer({
   isCustomSource,
   onRestoreDefault,
   onUploadFile,
+  uploadError,
   webcamActive,
   webcamLoading,
   webcamError,
@@ -73,7 +80,7 @@ export function ControlDrawer({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && file.type.startsWith('image/')) {
+    if (file) {
       onUploadFile(file);
     }
     e.target.value = '';
@@ -170,11 +177,17 @@ export function ControlDrawer({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
               onChange={handleFileChange}
               className="hidden"
               aria-label="Upload portrait image"
             />
+
+            {uploadError && (
+              <p className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+                {uploadError}
+              </p>
+            )}
 
             {webcamError && (
               <p className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
@@ -210,6 +223,57 @@ export function ControlDrawer({
                 );
               })}
             </div>
+
+            {(settings.mode === 'ascii' || settings.mode === 'binary') && (
+              <div className="pt-1.5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="custom-stream-input" className="text-zinc-300">
+                    {settings.mode === 'ascii'
+                      ? 'Custom Text / Numbers'
+                      : 'Custom Numbers'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateSettings(
+                        settings.mode === 'ascii'
+                          ? { customText: DEFAULT_CUSTOM_TEXT }
+                          : { customNumbers: DEFAULT_CUSTOM_NUMBERS }
+                      )
+                    }
+                    className="text-[11px] text-zinc-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:underline"
+                  >
+                    Default
+                  </button>
+                </div>
+                <input
+                  id="custom-stream-input"
+                  type="text"
+                  maxLength={80}
+                  value={
+                    settings.mode === 'ascii'
+                      ? settings.customText
+                      : settings.customNumbers
+                  }
+                  onChange={(e) => {
+                    if (settings.mode === 'ascii') {
+                      onUpdateSettings({
+                        customText: sanitizePatternInput(e.target.value),
+                      });
+                    } else {
+                      const numbersOnly = e.target.value.replace(/[^0-9\s#@<3]/g, '');
+                      onUpdateSettings({ customNumbers: numbersOnly });
+                    }
+                  }}
+                  placeholder={
+                    settings.mode === 'ascii'
+                      ? 'Type any text, numbers, or symbols...'
+                      : 'Type custom numbers (e.g. 22 03 5201314)...'
+                  }
+                  className="w-full min-h-[38px] px-3 py-2 rounded-lg bg-white/[0.06] border border-white/15 focus:border-white/50 text-xs font-mono-tabular text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-colors"
+                />
+              </div>
+            )}
           </section>
 
           <div className="border-t border-white/8" />

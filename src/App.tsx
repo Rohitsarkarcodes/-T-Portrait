@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { ControlDrawer } from './components/ControlDrawer';
 import {
   PortraitCanvas,
@@ -7,6 +7,7 @@ import {
 } from './components/PortraitCanvas';
 import { PortraitSettings } from './types/portrait';
 import { DEFAULT_PORTRAIT_SRC, DEFAULT_SETTINGS } from './utils/asciiEngine';
+import { validateRasterImageFile } from './utils/security';
 
 export default function App() {
   const canvasHandleRef = useRef<PortraitCanvasHandle | null>(null);
@@ -31,6 +32,7 @@ export default function App() {
   const [webcamLoading, setWebcamLoading] = useState<boolean>(false);
   const [webcamError, setWebcamError] = useState<string | null>(null);
   const [webcamStream, setWebcamStream] = useState<MediaStream | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -107,6 +109,7 @@ export default function App() {
   const handleRestoreDefault = useCallback(() => {
     stopWebcam();
     setWebcamError(null);
+    setUploadError(null);
     if (customObjectUrlRef.current) {
       URL.revokeObjectURL(customObjectUrlRef.current);
       customObjectUrlRef.current = null;
@@ -116,9 +119,17 @@ export default function App() {
   }, [stopWebcam]);
 
   const handleUploadFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
+      const check = await validateRasterImageFile(file);
+      if (!check.ok) {
+        setUploadError(check.reason);
+        setDrawerOpen(true);
+        return;
+      }
+
       stopWebcam();
       setWebcamError(null);
+      setUploadError(null);
       if (customObjectUrlRef.current) {
         URL.revokeObjectURL(customObjectUrlRef.current);
       }
@@ -186,19 +197,31 @@ export default function App() {
   return (
     <div className="relative w-screen h-dvh overflow-hidden bg-[#050505] text-[#F4F4F5]">
       {/* Minimalist Top Floating HUD */}
-      <header className="fixed top-0 inset-x-0 z-20 pointer-events-none px-4 sm:px-5 py-3.5 flex items-center justify-between md:justify-start gap-4">
-        <button
-          type="button"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          aria-expanded={drawerOpen}
-          className="pointer-events-auto min-h-[38px] px-3.5 py-2 rounded-lg bg-[#060608]/45 hover:bg-[#101015]/65 backdrop-blur-md border border-white/15 text-xs font-medium text-zinc-100 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-300" />
-          <span>{drawerOpen ? 'Hide Controls' : 'Show Controls'}</span>
-        </button>
+      <header className="fixed top-0 inset-x-0 z-20 pointer-events-none px-4 sm:px-5 py-3.5 flex items-center justify-between md:justify-start gap-3">
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            aria-expanded={drawerOpen}
+            className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#060608]/45 hover:bg-[#101015]/65 backdrop-blur-md border border-white/15 text-xs font-medium text-zinc-100 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-300" />
+            <span>{drawerOpen ? 'Hide Controls' : 'Show Controls'}</span>
+          </button>
 
-        <h1 className="pointer-events-auto text-[15px] font-semibold tracking-wide text-zinc-100 whitespace-nowrap shrink-0">
-          ㅂ 日 い Σ T い
+          <button
+            type="button"
+            onClick={handleReplayReveal}
+            aria-label="Replay reveal"
+            title="Replay reveal"
+            className="min-h-[40px] w-[40px] rounded-lg bg-[#060608]/45 hover:bg-[#101015]/65 backdrop-blur-md border border-white/15 text-zinc-100 flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          >
+            <RotateCcw className="w-4 h-4 text-zinc-200" />
+          </button>
+        </div>
+
+        <h1 className="pointer-events-auto text-[15px] font-semibold tracking-wider text-zinc-100 whitespace-nowrap shrink-0">
+          ΣYムРיX
         </h1>
       </header>
 
@@ -227,6 +250,7 @@ export default function App() {
         isCustomSource={isCustomSource}
         onRestoreDefault={handleRestoreDefault}
         onUploadFile={handleUploadFile}
+        uploadError={uploadError}
         webcamActive={webcamActive}
         webcamLoading={webcamLoading}
         webcamError={webcamError}

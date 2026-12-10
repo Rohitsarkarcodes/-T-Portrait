@@ -16,6 +16,7 @@ import {
   SampledGrid,
   sampleSourceGrid,
 } from '../utils/asciiEngine';
+import { isSafeImageUrl } from '../utils/security';
 
 export interface PortraitCanvasHandle {
   replayReveal: () => void;
@@ -136,10 +137,12 @@ export const PortraitCanvas = forwardRef<PortraitCanvasHandle, PortraitCanvasPro
       let cancelled = false;
       setImageError(false);
 
-      const img = new Image();
-      if (imageSrc.startsWith('http://') || imageSrc.startsWith('https://')) {
-        img.crossOrigin = 'anonymous';
+      if (!isSafeImageUrl(imageSrc)) {
+        setImageError(true);
+        return;
       }
+
+      const img = new Image();
       img.onload = () => {
         if (cancelled) return;
         imageRef.current = img;
@@ -467,7 +470,7 @@ export const PortraitCanvas = forwardRef<PortraitCanvasHandle, PortraitCanvasPro
       setIsDragging(false);
 
       const file = e.dataTransfer.files?.[0];
-      if (file && file.type.startsWith('image/')) {
+      if (file) {
         onImageDrop(file);
       }
     };
